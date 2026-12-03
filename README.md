@@ -1,52 +1,42 @@
-# TLS Pairing
+# TLS (Private Edition)
 
-Give this repository URL to an existing Codex Agent.
+Personal self-hosted bridge connecting **Feishu (Lark)** with local AI coding agents (**Codex CLI** and **Antigravity CLI `agy`**).
 
-## Pair
+## Features
 
-1. Open the published TLS bot in Feishu and send `/pair` in a private chat.
-2. Copy the one-time pairing code returned by the bot to the Agent.
-3. The Agent runs this command on the user's computer:
+- **Feishu Bidirectional Control**: Send instructions from Feishu to local terminal agent sessions and receive completion summaries & interactive cards (`feishu_ingress.py`, `feishu_direct.py`, `mobile_reply.py`).
+- **Multi-Agent Support**: Unified session tracking and routing for both Codex and Antigravity (`agy`) (`multi_agent_adapter.py`, `multi_agent_hook.py`).
+- **Approval & Choice Alerts (`agy`)**: Sends a Feishu reminder when `agy` waits on a multiple-choice prompt (`ask_question`, 15s) or command approval (`run_command`, 60s) (`agy_approval_watch.py`).
+- **Session & Terminal Watchers**: Real-time session monitoring, completion summary generation, and tmux snapshot analysis (`codex_session_watch.py`, `codex_completion_watch.py`, `tmux_analyzer.py`).
 
-   ```bash
-   python3 tls_pair.py pair --code '<ONE_TIME_PAIRING_CODE>'
-   ```
+## Quick Start (One-Click Install)
 
-The helper exchanges the code for a local Agent credential and stores it in
-`~/.config/tls/agent.env`. It also installs and enables the local TLS Fault
-Healer protocol. The credential must stay on the user's computer.
+1. Create a Feishu custom app (Bot enabled, WebSocket / long-connection event subscription) and obtain its `App ID` and `App Secret`.
+2. Clone this repository and run the installer:
 
-## Fault Healer Protocol
+```bash
+git clone https://github.com/miluaaaaa/TLS.git
+cd TLS
+chmod +x install.sh
+./install.sh
+```
 
-Each successful pairing accepts the TLS Fault Healer protocol for that machine.
-The helper installs `~/.config/tls/runtime/tls_fault_healer.py`, writes its
-enabled state into `agent.env`, and enables a user-level retry timer when
-systemd is available. The component creates one bounded local Codex diagnosis
-only after the local TLS bridge reports a hard delivery failure. It may repair
-the local bridge, heartbeat, or managed proxy; it never changes the gateway or
-Feishu, rebinds a Codex session, or replays a user message.
+The installer automatically:
+1. Copies the TLS runtime to `~/.local/lib/tls/`.
+2. Installs Python dependencies (`lark-oapi`).
+3. Prompts for `FEISHU_APP_ID` / `FEISHU_APP_SECRET` and saves them to `~/.config/tls/feishu.env` (`chmod 600`).
+4. Registers `agy` hooks in `~/.gemini/config/hooks.json`.
+5. Installs and starts the `systemd --user` service `tls-feishu-ingress.service`.
 
-A TLS bridge integrates it by invoking the configured
-`TLS_FAULT_HEALER_SCRIPT trigger --reason ... --session-id ... --command-id ...`
-when it reports a hard command/heartbeat failure. Pairing installs this
-protocol but does not retrofit an unrelated pre-existing bridge: that bridge
-must make this explicit trigger call to report its failures.
+## Non-Interactive Install
 
-## Finding the TLS Bot
+```bash
+FEISHU_APP_ID="cli_xxx" FEISHU_APP_SECRET="xxx" ./install.sh
+```
 
-The TLS bot must be published as a Feishu application before new users can find it.
+## Service Management
 
-- In the same Feishu tenant, publish the app and include the intended users in its visibility
-  scope. Users can then search the published bot name in Feishu and open a private chat.
-- To use TLS in a group, a group administrator adds the bot to the group.
-- For users or groups outside the tenant, enable the app's external sharing capability and
-  publish the required version.
-
-GitHub cannot automatically add a Feishu bot to a user's tenant. The final README should include
-the published TLS bot name or a direct Feishu entry link.
-
-## Protocol Note
-
-The current server issues the pairing code after the user sends `/pair`. An Agent-generated code
-followed by `/pair <code>` requires a separate challenge endpoint and a Feishu ingress update; it
-is not enabled by the current server.
+```bash
+systemctl --user status tls-feishu-ingress.service
+journalctl --user -u tls-feishu-ingress.service -f
+```

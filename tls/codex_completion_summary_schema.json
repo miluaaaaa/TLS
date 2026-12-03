@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "topic": {"type": "string"},
+    "latest": {"type": "string"},
+    "stop_reason": {"type": "string"},
+    "state": {"type": "string", "enum": ["completed", "blocked", "failed", "paused"]},
+    "next_step": {"type": "string"},
+    "confidence": {"type": "string", "enum": ["low", "medium", "high"]}
+  },
+  "required": ["topic", "latest", "stop_reason", "state", "next_step", "confidence"]
+}

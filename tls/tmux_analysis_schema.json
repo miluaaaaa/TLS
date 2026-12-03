@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["state", "reason", "eta", "confidence", "evidence", "next_signal", "notify_user"],
+  "properties": {
+    "state": {
+      "type": "string",
+      "enum": ["working", "waiting", "blocked", "completed", "failed", "unknown"]
+    },
+    "reason": {"type": "string", "maxLength": 320},
+    "eta": {"type": "string", "maxLength": 64},
+    "confidence": {"type": "string", "enum": ["low", "medium", "high"]},
+    "evidence": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {"type": "string", "maxLength": 180}
+    },
+    "next_signal": {"type": "string", "maxLength": 180},
+    "notify_user": {"type": "boolean"}
+  }
+}
